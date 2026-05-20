@@ -1,6 +1,7 @@
 package org.tayatu;
 
-import java.util.*;
+import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 
@@ -19,27 +20,12 @@ public class ActivityTracker {
     }
 
     public List<String> getTopUsers(){
-        PriorityQueue<UserActivity> minHeap = new PriorityQueue<>(
-                TOP_N_USERS +1 ,
-                Comparator.comparingInt(UserActivity::getActivityCount)
-        );
-
-
-        this.userActivityMapping.forEach((user, userActivity) ->{
-            minHeap.add(userActivity);
-
-            if(minHeap.size() > TOP_N_USERS ){
-                minHeap.poll();
-            }
-        });
-        List<UserActivity> topUsersList = new ArrayList<>(minHeap);
-//        topUsersList.sort(
-//                (a, b) ->
-//                        Integer.compare(b.getActivityCount(), a.getActivityCount())
-//        );
-        topUsersList.sort(Comparator.comparingInt(UserActivity::getActivityCount).reversed());
-
-        return topUsersList.stream().map(UserActivity::getUser).toList();
+        return userActivityMapping.entrySet().stream()
+                .map(e -> Map.entry(e.getKey(), e.getValue().getActivityCount()))
+                .sorted((a, b) -> Integer.compare(b.getValue(), a.getValue()))
+                .limit(TOP_N_USERS)
+                .map(Map.Entry::getKey)
+                .toList();
     }
 
 }
